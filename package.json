@@ -3,6 +3,11 @@
   "homepage": "/comet",
   "version": "0.1.0",
   "private": true,
+  "jest": {
+    "moduleNameMapper": {
+      "\\\\.(png|jpe?g|gif|mp4)$": "<rootDir>/__mocks__/fileMock.js"
+    }
+  },
   "dependencies": {
     "cra-template": "1.2.0",
     "install": "^0.13.0",
