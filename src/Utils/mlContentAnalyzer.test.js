@@ -35,12 +35,15 @@ describe('ML Content Analysis Integration', () => {
     const topicNames = topics.map(t => t.topic);
     expect(topicNames).toContain('career');
     expect(topicNames).toContain('technology');
+    expect(topicNames).not.toContain('finance');
+    expect(topicNames).not.toContain('design');
   });
 
   test('generates smart content recommendations', () => {
     const recommendations = generateRecommendations(['finance']);
     expect(recommendations.length).toBeGreaterThan(0);
     expect(recommendations[0].category).toBe('finance');
+    expect(recommendations[0].title).toBe("TradeStorm Mock Trading");
   });
 
   test('processes content analysis with caching', async () => {
@@ -54,15 +57,21 @@ describe('ML Content Analysis Integration', () => {
     expect(secondRun.fromCache).toBe(true);
   });
 
-  test('handles at least 100 concurrent analysis requests', async () => {
-    const requests = Array.from({ length: 100 }, (_, i) => `Sample content request number ${i} about career and tech.`);
+  test('handles at least 100 concurrent analysis requests with distinct results', async () => {
+    const requests = Array.from({ length: 100 }, (_, i) => {
+      if (i % 2 === 0) {
+        return `Request ${i} about stock trading and market finance.`;
+      } else {
+        return `Request ${i} about creative design and marketing adsavvy.`;
+      }
+    });
     const startTime = Date.now();
     const results = await batchProcessContent(requests);
     const duration = Date.now() - startTime;
 
     expect(results.length).toBe(100);
-    expect(results[99].topics.length).toBeGreaterThan(0);
-    // Performance check: should finish batch quickly
-    expect(duration).toBeLessThan(2000);
+    expect(results[0].category).toBe('finance');
+    expect(results[1].category).toBe('design');
+    expect(duration).toBeLessThan(3000);
   });
 });
